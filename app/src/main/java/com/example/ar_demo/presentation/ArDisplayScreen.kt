@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import com.example.ar_demo.data.ArItem
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArDisplayScreen() {
 
@@ -312,8 +311,6 @@ fun ModelContainer(
 
             // Model display area
 
-            // Model display area
-
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -381,8 +378,6 @@ fun ModelContainer(
                             }
                     )
                 }
-
-                // Temporary label
 
                 if (showLabels) {
 
