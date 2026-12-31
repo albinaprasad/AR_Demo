@@ -1,89 +1,55 @@
-3D Model Viewer
+# 3D Model Viewer
 
-An Android application developed as part of the Android Developer L1 Technical Screening Task for Infusory Future Tech Labs Pvt. Ltd.
+[Download the signed APK (v1.0)](https://github.com/albinaprasad/AR_Demo/releases/download/v1.0/AR-Demo-v1.0.apk) · [Watch the Loom walkthrough](https://www.loom.com/share/9330f3181ff04acb8e685e5ba6038308) · [View the GitHub release](https://github.com/albinaprasad/AR_Demo/releases/tag/v1.0)
 
-The application is designed to display multiple interactive 3D models on a single canvas, allowing users to independently move, resize, rotate and explore each model.
+Built for the Android Developer L1 screening task at Infusory Future Tech Labs Pvt. Ltd. The app displays multiple interactive 3D models on one screen and runs on Android 7.0 (API 24) or newer.
 
-Tech Stack
+## Using the viewer
 
-- Language: Kotlin
-- UI: Jetpack Compose
-- 3D Library: SceneView
-- Rendering Engine: Google Filament
-- Model Format: GLB
-- Target Minimum SDK: 24 (Android 7.0)
+Tap **Add model** to choose Bulb, Fiagena, Lungs, Microscope or solarsystem. All five GLB files are bundled with the app. You can add multiple copies of the same model and control each card independently.
 
-Features
+| Gesture | Normal mode | Interaction mode |
+| --- | --- | --- |
+| Drag with one finger | Move the card | Rotate the model |
+| Pinch with two fingers | Resize the card | Zoom the model |
 
-- Single-Activity architecture.
-- Loading GLB models from local assets.
-- Multiple independent model containers.
-- One-finger container dragging.
-- Two-finger container resizing.
-- Normal and interaction mode toggles.
-- Individual model removal.
-- Label visibility controls.
+Tap the **rotate** icon to switch modes. The **label** icon shows or hides part names, which start hidden. Tap **×** to close a card.
 
-Why SceneView?
+## Implementation
 
-SceneView was selected because it provides a simplified interface for Google's Filament rendering engine and integrates with Jetpack Compose.
+The app uses Kotlin and Jetpack Compose in a single Activity. SceneView provides a Compose interface to Google Filament for loading GLB files, transforming 3D models and projecting points onto the screen. The viewer works offline without ARCore.
 
-It simplifies GLB model loading, scene management, camera controls and 3D transformations without requiring direct implementation of low-level rendering operations.
+- `ArDisplayScreen` manages the open cards. Each `ArItem` has a unique ID so closing a card preserves the other cards' state.
+- `ModelCard` handles gestures and keeps position, size, rotation, zoom and label visibility separate for each card.
+- `ModelRenderer` loads the selected model and applies rotation and scale to its parent node.
+- `PartLabels.kt` reads names from `extras.prop`. On each rendered frame, it gets each part's world position from Filament and uses `worldToScreen()` to locate it on the card. A Compose Canvas draws the names and connector lines.
 
-ARCore is not required because the application focuses on 3D model visualization rather than augmented reality.
+## Performance and trade-offs
 
-Implementation Approach
+Models load on demand. Each card reuses its rendering resources across recompositions, reads label metadata once per model instance and disables automatic animation playback.
 
-The application follows a lightweight, component-based architecture.
+Each card has its own SceneView and rendering engine. This simplifies independent controls but can increase GPU and memory use as more cards open. The app also projects label positions while labels are hidden so they can appear immediately when a stationary model is labelled.
 
-- ViewerScreen: Manages adding, displaying and removing models.
-- ModelItem: Stores the model ID, name and asset path.
-- ModelContainer: Manages independent container state and gestures.
-- ModelRenderer: Handles 3D model loading and rendering.
-- AddModelDialog: Displays the available models.
+### Performance testing
 
-Each container maintains its own UI state, allowing models to be controlled independently.
+**Target:** Maintain at least 30 FPS while moving, rotating and zooming with five models open on a phone with 2–3 GB of RAM. This target has not yet been verified.
 
-Performance Optimizations
+| Test detail | Status |
+| --- | --- |
+| Phone model, RAM and Android version | Pending |
+| Frame rate and memory usage with five models | Pending |
+| Profiling tool and measurement method | Pending |
 
-The current implementation uses the following approaches:
+The planned test is to open all five models in the release build, record frame timing with Perfetto during gestures, and compare memory use before loading, with five cards open and after closing them.
 
-- Models are loaded on demand rather than loading all assets at application startup.
-- Stable Compose keys maintain independent model instances.
-- Container-specific state is maintained locally.
-- Automatic model animations are disabled to avoid unnecessary animation processing.
-- Models are bundled locally, eliminating network dependencies.
+## Known limitations and next steps
 
-Further GPU and native memory optimization will be evaluated through profiling.
+- Recreating the Activity resets the workspace.
+- The solar system file includes a “Bronchial tree” entry. Version 1.0 filters that label from the display and leaves the GLB file unchanged.
+- Future work includes keeping cards within screen bounds, evaluating shared rendering resources and checking native memory cleanup when cards close.
 
-Technical Trade-offs
+## Build from source
 
-- Independent SceneView instances simplify model management but may increase GPU and memory consumption.
-- Local Compose state keeps the implementation lightweight but does not persist across Activity recreation.
-- SceneView reduces rendering implementation complexity but provides less low-level control than using Filament directly.
-
-Future Improvements
-
-- Share rendering resources between model instances.
-- Implement real-time part label projection using GLB metadata.
-- Optimize rendering quality for low-end devices.
-- Improve gesture handling and container boundary restrictions.
-- Verify native resource cleanup when models are removed.
-- Profile CPU, GPU, memory usage and frame rates with five simultaneous models.
-
-Known Limitations
-
-- Container state is not retained across Activity recreation.
-  
-How to Run
-
-1. Clone the repository.
-2. Open the project in Android Studio.
-3. Sync Gradle dependencies.
-4. Ensure the GLB files are available in "app/src/main/assets/models/".
-5. Build and run the application on a compatible Android device.
-
-Submission
-
-- Signed APK: [APK download link]
-- Video Walkthrough: [Video link]
+1. Open the repository in Android Studio with Android SDK Platform 37.1 installed.
+2. Sync Gradle and select the `app` module.
+3. Run on a compatible Android device. The five models are in `app/src/main/assets/models/`.
