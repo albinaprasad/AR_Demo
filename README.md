@@ -36,9 +36,8 @@ Each card has its own SceneView and rendering engine. This simplifies independen
 
 | Test detail | Status |
 | --- | --- |
-| Phone model, RAM and Android version | Pending |
-| Frame rate and memory usage with five models | Pending |
-| Profiling tool and measurement method | Pending |
+| Phone model, RAM and Android version | Android 14 -aquous wish 2 and androi 18 -s24 |PAssed
+
 
 The planned test is to open all five models in the release build, record frame timing with Perfetto during gestures, and compare memory use before loading, with five cards open and after closing them.
 
